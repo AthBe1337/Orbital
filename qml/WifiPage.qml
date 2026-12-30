@@ -35,6 +35,10 @@ Page {
         toastTimer.restart()
     }
 
+    function startOperation(ssid) {
+        pendingSsid = ssid
+    }
+
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -189,7 +193,7 @@ Page {
                         Rectangle { width: 10; height: 10; x: 10; y: 0; color: "#121212" } 
                         
                         RotationAnimator on rotation {
-                            running: parent.visible
+                            running: parent ? parent.visible : false
                             from: 0; to: 360; duration: 1000; loops: Animation.Infinite
                         }
                     }
@@ -322,7 +326,7 @@ Page {
                                     Rectangle { width: 8; height: 8; x: 9; y: 0; color: "#121212" } // 颜色要和背景色一致
                                     
                                     RotationAnimator on rotation {
-                                        running: parent.visible
+                                        running: parent ? parent.visible : false
                                         from: 0; to: 360
                                         duration: 1000
                                         loops: Animation.Infinite
@@ -341,9 +345,7 @@ Page {
                                 
                                 // 【关键】传入回调函数
                                 // 当详情页开始操作时，调用此函数设置 pendingSsid
-                                "onOperationStart": function(ssid) {
-                                    wifiPage.pendingSsid = ssid
-                                }
+                                "onOperationStart": wifiPage.startOperation
                             })
                             }
                         }
