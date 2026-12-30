@@ -191,7 +191,7 @@ Page {
                             id: tapDisconnect
                             gesturePolicy: TapHandler.ReleaseWithinBounds
                             onTapped: {
-                            if (onOperationStart) onOperationStart(wifiData.ssid)
+                            notifyOperationStart(wifiData.ssid)
                             backend.disconnectFromWifi(wifiData.ssid)
                             stackView.pop() // 断开后返回列表页
                             }
@@ -229,7 +229,7 @@ Page {
                             TapHandler {
                                 id: tapForget
                                 gesturePolicy: TapHandler.ReleaseWithinBounds
-                                onTapped: { if (onOperationStart) onOperationStart(wifiData.ssid); backend.forgetNetwork(wifiData.ssid); stackView.pop()
+                                onTapped: { notifyOperationStart(wifiData.ssid); backend.forgetNetwork(wifiData.ssid); stackView.pop()
                                 }
                             }
                         }
@@ -246,7 +246,7 @@ Page {
                             TapHandler {
                                 id: tapConnectSaved
                                 gesturePolicy: TapHandler.ReleaseWithinBounds
-                                onTapped: { if (onOperationStart) onOperationStart(wifiData.ssid); backend.connectToWifi(wifiData.ssid, ""); stackView.pop()
+                                onTapped: { notifyOperationStart(wifiData.ssid); backend.connectToWifi(wifiData.ssid, ""); stackView.pop()
                                 }
                             }
                         }
@@ -371,9 +371,19 @@ Page {
     }
 
     // --- 逻辑函数 ---
+    function notifyOperationStart(ssid) {
+        if (typeof onOperationStart === "function") {
+            try {
+                onOperationStart(ssid)
+            } catch (e) {
+                console.warn("WifiConnectPage: onOperationStart callback failed:", e)
+            }
+        }
+    }
+
     function confirmConnect() {
         if (isNew) {
-            if (onOperationStart) onOperationStart(wifiData.ssid)
+            notifyOperationStart(wifiData.ssid)
             backend.connectToWifi(wifiData.ssid, passInput.text)
             stackView.pop()
         }
